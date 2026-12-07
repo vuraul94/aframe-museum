@@ -5,7 +5,7 @@
  * With outdoorLast (default) the building ends at the last partition: its
  * doorway opens onto the outdoor forest of the final station (forest.js).
  */
-import { ACCENTS, STATION_SPACING, STATIONS } from '../config.js';
+import { ACCENTS, ROOM_FILES, STATION_SPACING, STATIONS } from '../config.js';
 
 const WALL = 'color: #232a3d; roughness: 0.92; metalness: 0';
 const DOOR = { width: 3.6, height: 3.4 };
@@ -22,8 +22,9 @@ AFRAME.registerComponent('museum-architecture', {
   init() {
     const { stations, width, height, outdoorLast, only } = this.data;
     const sp = STATION_SPACING, half = width / 2;
-    const indoor = outdoorLast ? stations - 1 : stations; // rooms under the roof
-    if (only >= indoor) return;                           // the outdoor room has no building
+    const forestIdx = ROOM_FILES.indexOf('7-forest');
+    const indoor = outdoorLast && forestIdx >= 0 ? forestIdx : stations; // rooms under the corridor roof
+    if (only >= indoor) return;                           // outdoor & standalone rooms build their own architecture
     const first = only >= 0 ? only : 0;
     const last = only >= 0 ? only : indoor - 1;
     const zStart = -first * sp + sp / 2 + (first === 0 ? 1 : 0);
@@ -46,9 +47,9 @@ AFRAME.registerComponent('museum-architecture', {
     [-3, 3].forEach(x => add('a-box', { width: 0.12, height: 0.04, depth: len - 1,
       position: `${x} ${height - 0.03} ${zc}`, material: 'shader: flat; color: #e8f0ff' }));
 
-    // Partition walls with doorways between stations
+    // Partition walls with doorways between corridor stations (including the facade opening onto the forest)
     const segW = half - DOOR.width / 2;
-    for (let i = 0; i < (only >= 0 ? 0 : stations - 1); i++) {
+    for (let i = 0; i < (only >= 0 ? 0 : indoor); i++) {
       const z = -i * sp - sp / 2;
       [-1, 1].forEach(s => add('a-box', { width: segW, height, depth: 0.3,
         position: `${s * (DOOR.width / 2 + segW / 2)} ${height / 2} ${z}`, material: WALL }));

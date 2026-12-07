@@ -30,3 +30,5 @@ import './components/shadows.js';
 import './components/resolution.js';
 import './components/inspector.js';
 import './components/architecture.js';
+import './components/royal-museum.js';
+import './components/beams.js';

@@ -52,13 +52,14 @@ AFRAME.registerComponent('room-bounds', {
     const room = this.roomAt(rooms, z);
     const [xMin, xMax, zMin, zMax] = room.bounds;
     if (x < room.x + xMin || x > room.x + xMax) return false;
-    const first = rooms[0], lastRoom = rooms[rooms.length - 1];
-    if (rooms.length === 1) return z >= room.z + zMin && z <= room.z + zMax;
+    if (room.isolated || rooms.length === 1) return z >= room.z + zMin && z <= room.z + zMax;
+    const corridor = rooms.filter(r => !r.isolated);
+    const first = corridor[0], lastRoom = corridor[corridor.length - 1];
     // Ends of the corridor
     if (z > first.z + first.bounds[3] || z < lastRoom.z + lastRoom.bounds[2]) return false;
-    // Partitions between consecutive rooms: only the doorway is open
-    for (let i = 0; i < rooms.length - 1; i++) {
-      const wall = (rooms[i].z + rooms[i + 1].z) / 2;
+    // Partitions between consecutive corridor rooms: only the doorway is open
+    for (let i = 0; i < corridor.length - 1; i++) {
+      const wall = (corridor[i].z + corridor[i + 1].z) / 2;
       if (Math.abs(z - wall) < WALL_BAND && Math.abs(x - room.x) > DOOR_HALF) return false;
     }
     return true;

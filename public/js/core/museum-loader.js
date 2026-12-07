@@ -20,9 +20,9 @@
  * every part of a room that contains a light (adding or removing a light
  * makes Three.js recompile every shader in the scene: a long hitch).
  */
-import { ROOM_FILES, STATIONS } from '../config.js';
+import { ROOM_FILES } from '../config.js';
 
-const FOREST = STATIONS - 1;
+const FOREST = ROOM_FILES.indexOf('7-forest');
 
 /** Streamed content per room index: { root, children: Node[], extras: [{ target, node }] } */
 export const ROOM_CONTENT = [];

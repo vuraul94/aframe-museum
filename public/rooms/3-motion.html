@@ -50,7 +50,9 @@
     </a-entity>
     <!-- Directional light with shadows aimed at the sculpture -->
     <a-entity id="s2-target" position="0 0 0"></a-entity>
-    <a-entity position="3 7 3"
+    <!-- station-light: a directional light has no range, so it would light every room (e.g. the
+         dark Realistic Museum); it only shines while you are in this room -->
+    <a-entity position="3 7 3" station-light="intensity: 1.4"
               light="type: directional; color: #fff4e0; intensity: 1.4; castShadow: true; target: #s2-target; shadowCameraLeft: -5; shadowCameraRight: 5; shadowCameraTop: 5; shadowCameraBottom: -5; shadowCameraFar: 20; shadowMapWidth: 1024; shadowMapHeight: 1024"></a-entity>
     <a-entity ui-button="label: View info; color: #e09e00" info-toggle="#p-light" position="-0.4 0.32 1.6"></a-entity>
     <a-entity ui-button="label: Light color; color: #e09e00; icon: ✦" light-color-cycle="light: #s2-point; bulb: #s2-bulb" position="0.4 0.32 1.6"></a-entity>

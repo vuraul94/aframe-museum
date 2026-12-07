@@ -139,6 +139,9 @@ Result of the walk: 17 → 30 FPS on average, p95 frame 80 → 47 ms, frames ove
 | `1` – `7` | Jump to a station |
 | `N` / `P`, `PageDown` / `PageUp` | Next / previous (works with presentation clickers) |
 | `WASD` + mouse drag | Move and look around |
+| `Shift` (hold) | Crouch, to look at low exhibits up close (desktop) |
+| `Z` (hold) | Gentle zoom (field of view 80° → 55°, desktop) |
+| `B` | House lights on / off: fully lights the dark Realistic Museum hall |
 | `I` | Open / close all panels in the room |
 | `E` or `Ctrl+Alt+I` | A-Frame Inspector (also the 🛠 HUD button and the 3D button in room 1) |
 | `G` | Gaze cursor with fuse (on by default on mobile) |

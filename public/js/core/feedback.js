@@ -58,3 +58,12 @@ export const MuseumLog = {
     }, 60);
   }
 };
+
+/* House lights (B key): the dark Realistic Museum hall can be fully lit to look around */
+let HOUSE_LIGHTS = false;
+export const houseLightsOn = () => HOUSE_LIGHTS;
+export function toggleHouseLights(scene) {
+  HOUSE_LIGHTS = !HOUSE_LIGHTS;
+  scene.emit('house-lights', { on: HOUSE_LIGHTS });
+  return HOUSE_LIGHTS;
+}

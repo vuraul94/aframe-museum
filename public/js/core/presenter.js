@@ -6,8 +6,11 @@
  *  G : gaze cursor         T / R : timer        H : hide HUD
  */
 import { ACCENTS, TALK_DURATION, STATIONS } from '../config.js';
-import { toast } from './feedback.js';
+import { toast, toggleHouseLights } from './feedback.js';
 import { openInspector, isInspectorOpen } from '../components/inspector.js';
+import { isMuseumModalOpen } from '../components/royal-museum.js';
+import { toggleLang, syncLangUi, syncHudToggleLabel, getLang } from './i18n.js';
+import { ROYAL_UI } from '../content/royal-catalog.js';
 
 const TIMER_KEY = 'aframe-museum-timer';
 
@@ -91,8 +94,29 @@ AFRAME.registerComponent('station-nav', {
     const click = (sel, fn) => document.querySelectorAll(sel).forEach(b =>
       b.addEventListener('click', () => { fn(b); b.blur(); }));
     click('#hud [data-station]', b => this.museum.goTo(+b.dataset.station));
+    click('#langBtn', () => this.switchLanguage());
+    click('#hudToggle', () => this.toggleHud());
     click('#timer', () => Timer.toggle());
     click('#inspectorBtn', () => openInspector());
+    syncLangUi();
+  },
+
+  toggleHud() {
+    document.body.classList.toggle('hud-hidden');
+    syncHudToggleLabel();
+  },
+
+  /** B: room lights on / off (only the dark Realistic Museum hall changes) */
+  switchHouseLights() {
+    const on = toggleHouseLights(this.el);
+    const es = getLang() === 'es';
+    toast(on ? (es ? '💡 Luces de sala encendidas (B)' : '💡 House lights on (B)')
+             : (es ? '🌑 Luces de sala apagadas (B)' : '🌑 House lights off (B)'));
+  },
+
+  switchLanguage() {
+    const lang = toggleLang();
+    toast((ROYAL_UI[lang] || ROYAL_UI.en).toastLang);
   },
 
   highlight(index) {
@@ -108,7 +132,7 @@ AFRAME.registerComponent('station-nav', {
 
   onKey(e) {
     if (e.ctrlKey || e.altKey || e.metaKey || e.repeat) return;   // Ctrl+Alt+I is handled by the Inspector
-    if (isInspectorOpen()) return;                                // don't interfere with the editor
+    if (isInspectorOpen() || isMuseumModalOpen()) return;         // don't interfere with editor or artwork modal
     if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const m = this.museum;
@@ -118,9 +142,11 @@ AFRAME.registerComponent('station-nav', {
       i: () => m.togglePanelsOfCurrent(),
       e: () => openInspector(),
       g: () => toggleGaze(),
+      l: () => this.switchLanguage(),
+      b: () => this.switchHouseLights(),
       t: () => Timer.toggle(),
       r: () => Timer.reset(),
-      h: () => document.body.classList.toggle('hud-hidden')
+      h: () => this.toggleHud()
     };
     if (k >= '1' && k <= String(STATIONS)) m.goTo(+k - 1);
     else if (actions[k]) actions[k]();

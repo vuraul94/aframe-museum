@@ -1,0 +1,150 @@
+<!--
+  Station 8 · Museo Real / Realistic Museum ("real" as in realistic simulation, not royalty):
+  a classical gallery of art and natural history, rendered as close to reality as possible
+
+  Standalone separate museum hall (isolated from the tech-talk corridor and forest).
+  Contains:
+    - Classical museum architecture (royal-museum-hall)
+    - Venus de Milo (famous Hellenistic sculpture, SMK Royal Cast Collection, CC0)
+    - Woolly Mammoth skeleton (Smithsonian NMNH fossil scan, CC0)
+    - Equestrian horse statue & bronze lion (Poly Haven, CC0)
+    - Taxidermy: lekking ruffs in a glass case (Virtual Museums of Małopolska, CC0)
+    - 4 world-famous paintings in 3D gilded frames with interactive museum plaques
+      that open rich curatorial detail modals on click.
+-->
+
+<!-- ============ STATION 8 · REALISTIC MUSEUM (MUSEO REAL) ============ -->
+<a-entity id="st7" museum-station="index: 7; name: Realistic Museum; bounds: -9.0, 9.0, -9.0, 9.0; isolated: true" position="0 0 -200">
+  <!-- Classical museum hall architecture (marble floor, burgundy walls, skylight, columns, pedestals, benches) -->
+  <a-entity royal-museum-hall></a-entity>
+
+  <!-- Gallery lighting: a dark hall lit like a real museum.
+       - The global fill lights and the environment reflections drop while you are here
+         (royal-museum-hall), so the room is mostly in shadow.
+       - A dim, wide cone falls from the skylight (the only light with shadows: frozen
+         outside this room by shadow-budget).
+       - Every 3D exhibit has its own light (four corner spots, a lamp above, or a glowing plinth)
+         and every painting its brass picture lamp; all without real lights (see below).
+       - light-beam draws each lamp (bronze can) and its cone as a faint shaft of light.
+       Performance: every light costs in every pixel of every room, so these lights only exist
+       while you are here (station-light hide: true; entering is a teleport, which hides the
+       shader recompile), and the skylight shadow is drawn once (static-shadow), not every frame. -->
+  <a-entity station-light="intensity: 0.07; hide: true"
+            light="type: hemisphere; color: #ffe9c8; groundColor: #3a2a22"></a-entity>
+
+  <!-- Skylight cone -->
+  <a-entity id="realSkyTarget" position="0 0 0"></a-entity>
+  <a-entity position="0 7.55 0" station-light="intensity: 1.05; hide: true" static-shadow
+            light="type: spot; color: #ffeedd; angle: 40; penumbra: 0.95; distance: 16; decay: 1.2; castShadow: true; target: #realSkyTarget; shadowMapWidth: 2048; shadowMapHeight: 2048; shadowCameraNear: 1; shadowCameraFar: 16; shadowBias: -0.0005"></a-entity>
+  <a-entity light-beam="from: 0 7.55 0; to: 0 0 0; angle: 40; color: #fff1dc; opacity: 0.11; lamp: false"></a-entity>
+
+  <!-- Exhibits: exhibit-lighting (beams.js) gives each piece a "studio" environment with its light
+       sources applied to its materials (complete lighting, no real lights) plus the visible lamps:
+       four floor spots at the plinth corners (corners), one lamp straight above (ceiling), or none
+       when the plinth itself glows (platform). -->
+  <a-entity exhibit-lighting="model: #venusDeMilo; center: 0 2.0 -5.8; size: 2.2 2.2"></a-entity>
+  <a-entity exhibit-lighting="model: #mammothSkeleton; center: -4.5 1.7 -1.6; size: 2.65 5.15; rotation: 52; angle: 22; intensity: 1.1"></a-entity>
+  <a-entity exhibit-lighting="model: #horseStatue; center: 4.8 1.6 -1.5; size: 1.9 1.5"></a-entity>
+  <!-- The lion: one lamp hanging from the ceiling, slightly in front of it (it faces -58°, toward
+       the room's center), so the light falls on its face at an angle -->
+  <a-entity exhibit-lighting="model: #bronzeLion; mode: ceiling; center: 4.8 1.55 3.4; lampOffset: -1.19 0.74; angle: 14; opacity: 0.3; intensity: 1.8"></a-entity>
+  <!-- The ruffs: no lamps, the glowing plinth top lights them from below -->
+  <a-entity exhibit-lighting="model: #lekkingRuffs; mode: platform; center: -4.8 1.2 3.4; intensity: 1.6"></a-entity>
+
+  <!-- Paintings: lit by their own brass picture lamp (museum-painting, lit: …), faked with an
+       emissive canvas and a warm wash on the wall, so they add no light cost -->
+
+  <!-- The museum's entrance door (drawn by royal-museum-hall) leads back to room 6 (Multimedia),
+       in front of the museum door there. Click the sign above it or the door itself. -->
+  <a-entity museum-door="build: false; target: 5; arrive: 5.3 0 -70; arriveYaw: 90; signY: 5.45; titleEn: ← MULTIMEDIA; titleEs: ← MULTIMEDIA; subEn: Click to go back; subEs: Clic para volver"
+            position="0 0 9.72"></a-entity>
+
+  <!-- ================= 3D MASTERPIECES ================= -->
+
+  <!-- 1. Famous Sculpture: Venus de Milo (centerpiece in North Apse) -->
+  <a-entity id="venusDeMilo" gltf-model="url(assets/models/venus-de-milo.glb)"
+            position="0 1.15 -5.8" shadow="cast: true; receive: true">
+    <a-box royal-hotspot="id: venus-de-milo" width="0.9" height="2.2" depth="0.9"
+           position="0 1.1 0" material="visible: false"></a-box>
+  </a-entity>
+  <a-entity museum-plaque="id: venus-de-milo; width: 0.64; lectern: true"
+            position="0 0 -3.65"></a-entity>
+
+  <!-- 2. Animal Skeleton: Woolly Mammoth (Mammuthus primigenius, Left Wing) -->
+  <a-entity id="mammothSkeleton" gltf-model="url(assets/models/mammoth-skeleton.glb)"
+            position="-4.5 0.405 -1.6" rotation="0 52 0" shadow="cast: true; receive: true">
+    <a-box royal-hotspot="id: mammoth-skeleton" width="1.9" height="3.1" depth="4.6"
+           position="0 1.55 0" material="visible: false"></a-box>
+  </a-entity>
+  <a-entity museum-plaque="id: mammoth-skeleton; width: 0.64; lectern: true"
+            position="-2.4 0 0.55" rotation="0 38 0"></a-entity>
+
+  <!-- 3. Museum Animal: Equestrian Horse Statue (Right Wing) -->
+  <a-entity id="horseStatue" gltf-model="url(assets/models/horse-statue.glb)"
+            position="4.8 1.06 -1.5" rotation="0 -28 0" shadow="cast: true; receive: true">
+    <a-box royal-hotspot="id: horse-statue" width="1.25" height="1.6" depth="0.9"
+           position="0 0.8 0" material="visible: false"></a-box>
+  </a-entity>
+  <a-entity museum-plaque="id: horse-statue; width: 0.62; lectern: true"
+            position="3.6 0 -0.35" rotation="0 -42 0"></a-entity>
+
+  <!-- 4. Museum Animal: Bronze Lion Bust (Right-Front Alcove) -->
+  <a-entity id="bronzeLion" gltf-model="url(assets/models/bronze-lion.glb)"
+            position="4.8 1.05 3.4" rotation="0 -58 0" shadow="cast: true; receive: true">
+    <a-box royal-hotspot="id: bronze-lion" width="1.1" height="1.42" depth="0.8"
+           position="0 0.71 0" material="visible: false"></a-box>
+  </a-entity>
+  <a-entity museum-plaque="id: bronze-lion; width: 0.6; lectern: true"
+            position="3.72 0 4.18" rotation="0 -56 0"></a-entity>
+
+  <!-- 5. Taxidermy: Lekking ruffs (real mounted specimens, MP 045, Natural Science Museum
+          in Ciężkowice; photogrammetry by Virtual Museums of Małopolska, CC0).
+          Photo-scanned feathers: colour, normal and roughness/AO maps for both birds. -->
+  <a-entity position="-4.8 0 3.4" rotation="0 58 0">
+    <!-- Plinth like the lion's, with a glass case on top -->
+    <a-box width="1.3" height="0.12" depth="1.0" position="0 0.06 0" material="color: #2b2424; roughness: 0.35; metalness: 0.1" shadow="receive: true"></a-box>
+    <a-box width="1.02" height="0.9" depth="0.78" position="0 0.57 0" material="color: #cbbfae; roughness: 0.8" shadow="cast: true; receive: true"></a-box>
+    <!-- Light box: the plinth top glows and lights the birds from below (exhibit-lighting mode: platform) -->
+    <a-box width="1.1" height="0.05" depth="0.86" position="0 1.045 0" material="color: #2b2424; roughness: 0.35; metalness: 0.1"></a-box>
+    <a-plane width="1.0" height="0.76" rotation="-90 0 0" position="0 1.074 0" material="shader: flat; color: #ffe9cc"></a-plane>
+    <!-- y: the scan's base rests on the plinth top (1.07); z: centered in the case -->
+    <a-entity id="lekkingRuffs" gltf-model="url(assets/models/lekking-ruffs.glb)"
+              position="0 1.075 -0.05" shadow="cast: true; receive: true">
+      <a-box royal-hotspot="id: lekking-ruffs" width="0.62" height="0.42" depth="0.8"
+             position="0 0.2 -0.2" material="visible: false"></a-box>
+    </a-entity>
+    <!-- Glass vitrine: thin, slightly reflective, transparent -->
+    <a-box width="0.96" height="0.62" depth="0.92" position="0 1.38 0"
+           material="color: #dfeefa; opacity: 0.1; transparent: true; roughness: 0.05; metalness: 0.4; depthWrite: false"></a-box>
+    <a-box width="0.98" height="0.03" depth="0.94" position="0 1.705 0" material="color: #8a6b3a; metalness: 0.8; roughness: 0.35"></a-box>
+  </a-entity>
+  <a-entity museum-plaque="id: lekking-ruffs; width: 0.6; lectern: true"
+            position="-3.72 0 4.18" rotation="0 56 0"></a-entity>
+
+  <!-- ================= FAMOUS PAINTINGS & INTERACTIVE PLAQUES ================= -->
+
+  <!-- Left Gallery Wall (x = -9.88, facing +X) -->
+  <a-entity id="paintingStarryNight" museum-painting="id: starry-night; width: 2.28; height: 1.80"
+            position="-9.88 3.25 -4.2" rotation="0 90 0"></a-entity>
+  <a-entity museum-plaque="id: starry-night; width: 0.62"
+            position="-9.86 1.68 -4.2" rotation="0 90 0"></a-entity>
+
+  <a-entity id="paintingMonaLisa" museum-painting="id: mona-lisa; width: 1.28; height: 1.90"
+            position="-9.88 3.28 2.2" rotation="0 90 0"></a-entity>
+  <a-entity museum-plaque="id: mona-lisa; width: 0.62"
+            position="-9.86 1.68 2.2" rotation="0 90 0"></a-entity>
+
+  <!-- Right Gallery Wall (x = +9.88, facing -X) -->
+  <a-entity id="paintingLasMeninas" museum-painting="id: las-meninas; width: 1.82; height: 2.10"
+            position="9.88 3.35 -4.2" rotation="0 -90 0"></a-entity>
+  <a-entity museum-plaque="id: las-meninas; width: 0.62"
+            position="9.86 1.68 -4.2" rotation="0 -90 0"></a-entity>
+
+  <a-entity id="paintingPearlEarring" museum-painting="id: pearl-earring; width: 1.48; height: 1.75"
+            position="9.88 3.22 2.2" rotation="0 -90 0"></a-entity>
+  <a-entity museum-plaque="id: pearl-earring; width: 0.62"
+            position="9.86 1.68 2.2" rotation="0 -90 0"></a-entity>
+
+  <!-- VR/AR fallback banner (shown only if clicking plaques inside a headset) -->
+  <a-entity id="royalVrPopup" visible="false" position="0 4.6 -5.4"></a-entity>
+</a-entity>

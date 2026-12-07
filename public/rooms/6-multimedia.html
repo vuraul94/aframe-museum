@@ -19,6 +19,11 @@
 
 <!-- ============ STATION 6 · MULTIMEDIA AND MODELS ============ -->
 <a-entity id="st4" museum-station="index: 5; name: Multimedia" position="0 0 -70">
+  <!-- Door to the Realistic Museum on the right wall, identical to the museum's own (museum-door,
+       royal-museum.js). Click its title (or the door) to go in; you arrive in front of the museum's
+       door, which brings you back here. -->
+  <a-entity id="museumDoorRoom6" museum-door="target: 7; arrive: 0 0 -191.8; arriveYaw: 0; scale: 0.86; signY: 4.55"
+            position="6.99 0 0" rotation="0 90 0"></a-entity>
   <a-entity canvas-panel="id: s4-title; width: 4.4" position="0 4.2 -6.8"></a-entity>
 
   <!-- Spatial audio (left) -->

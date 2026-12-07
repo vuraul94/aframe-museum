@@ -37,8 +37,18 @@ html, body { margin: 0; height: 100%; background: #0b0f1a; font-family: "Segoe U
 }
 #toast.show { opacity: 1; }
 body.hud-hidden #hud, body.hud-hidden #help { display: none; }
+#hudToggle {
+  position: fixed; top: 12px; right: 12px; z-index: 10002;
+  font: inherit; font-size: 12.5px; font-weight: 600; color: #e8ecf8; cursor: pointer;
+  padding: 7px 11px; border-radius: 10px;
+  background: rgba(11, 15, 26, .74); backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, .16); transition: background .15s, opacity .2s;
+}
+#hudToggle:hover { background: rgba(255, 255, 255, .16); }
+body.hud-hidden #hudToggle { opacity: .72; }
+body.hud-hidden #hudToggle:hover { opacity: 1; }
 /* While the Inspector is open, hide the presentation HUD */
-body.aframe-inspector-opened #hud, body.aframe-inspector-opened #help { display: none; }
+body.aframe-inspector-opened #hud, body.aframe-inspector-opened #help, body.aframe-inspector-opened #hudToggle { display: none; }
 .a-canvas.a-mouse-cursor-hover:hover { cursor: pointer; }
   
 
@@ -47,3 +57,117 @@ body.aframe-inspector-opened #hud, body.aframe-inspector-opened #help { display:
 #css3d-layer .css3d-camera { position: absolute; top: 0; left: 0; transform-style: preserve-3d; pointer-events: none; }
 #css3d-layer .css3d-object { position: absolute; top: 0; left: 0; pointer-events: auto; background: #0d1120; }
 #css3d-layer iframe { width: 100%; height: 100%; border: 0; display: block; }
+
+/* Realistic Museum artwork detail modal (Station 8 · Museo Real) */
+#museumModal {
+  position: fixed; inset: 0; z-index: 20000;
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+  opacity: 0; pointer-events: none; transition: opacity .22s ease;
+}
+#museumModal.open { opacity: 1; pointer-events: auto; }
+#museumModal .mm-backdrop {
+  position: absolute; inset: 0;
+  background: rgba(8, 7, 10, .78); backdrop-filter: blur(8px);
+}
+#museumModal .mm-card {
+  position: relative; width: min(920px, 100%); max-height: calc(100vh - 40px); overflow-y: auto;
+  background: linear-gradient(160deg, #1b1715 0%, #110f12 100%);
+  border: 1px solid rgba(212, 175, 55, .45); border-radius: 18px;
+  box-shadow: 0 28px 80px rgba(0, 0, 0, .72), inset 0 1px 0 rgba(255, 232, 168, .15);
+  color: #efe7d8; transform: translateY(10px) scale(.98); transition: transform .24s ease;
+}
+#museumModal.open .mm-card { transform: translateY(0) scale(1); }
+#museumModal .mm-topbar {
+  position: absolute; top: 14px; right: 14px; z-index: 2;
+  display: flex; align-items: center; gap: 8px;
+}
+#museumModal .mm-lang {
+  display: inline-flex; padding: 2px; border-radius: 999px;
+  border: 1px solid rgba(212, 175, 55, .45); background: rgba(20, 17, 15, .85);
+}
+#museumModal .mm-lang button {
+  font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .06em;
+  border: 0; background: transparent; color: #d5c49c; cursor: pointer;
+  padding: 5px 10px; border-radius: 999px; transition: background .15s, color .15s;
+}
+#museumModal .mm-lang button.active { background: #d4af37; color: #14110e; }
+#museumModal .mm-close {
+  width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(212, 175, 55, .45); background: rgba(20, 17, 15, .85);
+  color: #f3d98b; font-size: 16px; line-height: 1; transition: background .15s, color .15s;
+}
+#museumModal .mm-close:hover { background: #d4af37; color: #14110e; }
+#museumModal .mm-grid {
+  display: grid; grid-template-columns: minmax(240px, 340px) 1fr; gap: 0;
+}
+#museumModal .mm-visual {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 22px; background: radial-gradient(circle at 50% 35%, #2a181c 0%, #141011 100%);
+  border-right: 1px solid rgba(212, 175, 55, .2);
+}
+#museumModal .mm-img {
+  width: 100%; max-height: 390px; object-fit: contain; border-radius: 6px;
+  border: 4px solid #b89138; box-shadow: 0 14px 36px rgba(0, 0, 0, .65);
+  background: #0d0b0a;
+}
+#museumModal .mm-3d-emblem {
+  display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  width: 100%; min-height: 260px; padding: 22px 18px; border-radius: 12px;
+  border: 1px dashed rgba(212, 175, 55, .42); background: rgba(212, 175, 55, .05); gap: 10px;
+}
+#museumModal .mm-emblem-icon { font-size: 54px; line-height: 1; }
+#museumModal .mm-emblem-label {
+  font-family: Georgia, "Times New Roman", serif; font-size: 18px; font-weight: 700; color: #f3d98b;
+}
+#museumModal .mm-emblem-sub { font-size: 13px; color: #bfb4a2; line-height: 1.5; max-width: 240px; }
+#museumModal .mm-license { font-size: 11px; color: #9c9180; text-align: center; line-height: 1.4; }
+#museumModal .mm-body { padding: 22px 26px 18px; display: flex; flex-direction: column; gap: 9px; }
+#museumModal .mm-badge {
+  align-self: flex-start; padding: 4px 11px; border-radius: 999px;
+  font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  color: #14110e; background: var(--badge, #d4af37);
+}
+#museumModal .mm-title {
+  margin: 0; font-family: Georgia, "Times New Roman", serif; font-size: 26px; line-height: 1.15; color: #fbf6ec;
+}
+#museumModal .mm-subtitle { margin: -2px 0 2px; font-size: 13.5px; font-style: italic; color: #d8c395; }
+#museumModal .mm-meta {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px;
+  margin: 2px 0; padding: 10px 12px; border-radius: 10px;
+  background: rgba(255, 255, 255, .035); border: 1px solid rgba(212, 175, 55, .18);
+}
+#museumModal .mm-meta-wide { grid-column: 1 / -1; }
+#museumModal .mm-meta dt {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: #b59d6b; margin-bottom: 2px;
+}
+#museumModal .mm-meta dd { margin: 0; font-size: 12.5px; color: #efe7d8; line-height: 1.3; }
+#museumModal .mm-desc p { margin: 0 0 8px; font-size: 13.5px; line-height: 1.52; color: #dfd6c7; }
+#museumModal .mm-desc p:last-child { margin-bottom: 0; }
+#museumModal .mm-fact {
+  padding: 10px 12px; border-radius: 10px; border-left: 3px solid #d4af37;
+  background: rgba(212, 175, 55, .08);
+}
+#museumModal .mm-fact strong {
+  display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: .08em;
+  color: #f3d98b; margin-bottom: 3px;
+}
+#museumModal .mm-fact p { margin: 0; font-size: 12.5px; line-height: 1.45; color: #e5dccb; }
+#museumModal .mm-footer {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-top: 4px; padding-top: 10px; border-top: 1px solid rgba(212, 175, 55, .2);
+}
+#museumModal .mm-nav {
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+  color: #f3d98b; background: rgba(212, 175, 55, .1);
+  border: 1px solid rgba(212, 175, 55, .35); border-radius: 8px; padding: 7px 12px;
+  transition: background .15s, color .15s;
+}
+#museumModal .mm-nav:hover { background: #d4af37; color: #14110e; }
+#museumModal .mm-counter { font-size: 12px; color: #b5a995; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  #museumModal .mm-grid { grid-template-columns: 1fr; }
+  #museumModal .mm-visual { border-right: 0; border-bottom: 1px solid rgba(212, 175, 55, .2); padding: 20px; }
+  #museumModal .mm-img { max-height: 260px; }
+  #museumModal .mm-3d-emblem { min-height: 150px; }
+  #museumModal .mm-body { padding: 20px; }
+}

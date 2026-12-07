@@ -258,7 +258,10 @@ AFRAME.registerComponent('forest-environment', {
  */
 AFRAME.registerComponent('station-light', {
   // station -1: the room this light belongs to (closest museum-station ancestor)
-  schema: { station: { type: 'int', default: -1 }, intensity: { default: 1 } },
+  // hide: also remove the light from the scene outside its room. Fewer lights in every
+  // shader everywhere else, at the cost of one shader recompile when you enter / leave
+  // (use it for rooms reached by a teleport, where that hitch is hidden).
+  schema: { station: { type: 'int', default: -1 }, intensity: { default: 1 }, hide: { default: false } },
   init() {
     this.station = this.data.station;
     if (this.station < 0) {
@@ -268,10 +271,12 @@ AFRAME.registerComponent('station-light', {
     }
     this.onChange = e => {
       const on = e.detail.index === this.station || this.el.sceneEl.is('ar-mode');
+      if (this.data.hide) this.el.object3D.visible = on;
       this.el.setAttribute('animation__light',
         { property: 'light.intensity', to: on ? this.data.intensity : 0, dur: 900, easing: 'easeInOutQuad' }, true);
     };
     this.el.setAttribute('light', 'intensity', 0);
+    if (this.data.hide) this.el.object3D.visible = false;
     this.el.sceneEl.addEventListener('station-changed', this.onChange);
     // Streamed in after you arrived (room-streamer): turn on now
     const museum = this.el.sceneEl.systems.museum;

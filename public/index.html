@@ -27,16 +27,19 @@
     <button data-station="4"><b>5</b>Hands · XR</button>
     <button data-station="5"><b>6</b>Multimedia</button>
     <button data-station="6"><b>7</b>Forest · AR</button>
+    <button data-station="7"><b>8</b>Realistic Museum</button>
+    <button id="langBtn" class="tool" title="Switch language to Español (L)">🌐 EN</button>
     <button id="inspectorBtn" class="tool" title="A-Frame Inspector (E or Ctrl+Alt+I)">🛠 Inspector</button>
     <span id="timer" title="T: start/pause · R: reset">10:00</span>
     <!-- Same museum, one <a-scene> per room (room.html mounts a single rooms/*.html file) -->
     <a id="modeLink" class="mode" href="room.html?station=1" title="Switch between one scene and one scene per room">⇄ Scene per room</a>
   </div>
+  <button id="hudToggle" type="button" title="Hide / Show HUD (H)">👁 Hide HUD</button>
   <div id="help">
-    <kbd>1</kbd>–<kbd>7</kbd> / <kbd>N</kbd> <kbd>P</kbd> / <kbd>PageDown</kbd> <kbd>PageUp</kbd> stations ·
-    <kbd>WASD</kbd> + drag: move · <kbd>I</kbd> panels ·
+    <kbd>1</kbd>–<kbd>8</kbd> / <kbd>N</kbd> <kbd>P</kbd> / <kbd>PageDown</kbd> <kbd>PageUp</kbd> stations ·
+    <kbd>WASD</kbd> + drag: move · <kbd>Shift</kbd> crouch · <kbd>Z</kbd> zoom · <kbd>B</kbd> lights · <kbd>I</kbd> panels ·
     <kbd>E</kbd> / <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>I</kbd> Inspector ·
-    <kbd>G</kbd> gaze · <kbd>T</kbd>/<kbd>R</kbd> Timer · <kbd>H</kbd> hide HUD
+    <kbd>G</kbd> gaze · <kbd>L</kbd> EN/ES · <kbd>T</kbd>/<kbd>R</kbd> Timer · <kbd>H</kbd> hide HUD
   </div>
   <div id="toast"></div>
 
@@ -64,7 +67,8 @@
     <a-entity id="rig" position="0 0 4" room-bounds>
       <a-entity id="camera" camera position="0 1.6 0"
                 look-controls="pointerLockEnabled: false"
-                wasd-controls="acceleration: 35">
+                wasd-controls="acceleration: 35"
+                crouch-controls zoom-controls>
         <!-- Gaze cursor (fuse). Enabled with the G key or on mobile -->
         <a-entity id="gaze" position="0 0 -0.8" visible="false"
                   cursor="fuse: true; fuseTimeout: 1300"
@@ -85,8 +89,8 @@
     </a-entity>
 
     <!-- ---------- Global lights (stay on in AR) ---------- -->
-    <a-entity light="type: hemisphere; color: #dfe6ff; groundColor: #2a2230; intensity: 1.2"></a-entity>
-    <a-entity light="type: ambient; color: #ffffff; intensity: 0.3"></a-entity>
+    <a-entity id="globalHemiLight" light="type: hemisphere; color: #dfe6ff; groundColor: #2a2230; intensity: 1.2"></a-entity>
+    <a-entity id="globalAmbientLight" light="type: ambient; color: #ffffff; intensity: 0.3"></a-entity>
 
     <!-- ================= MUSEUM (hidden when entering AR) ================= -->
     <a-entity id="museum" museum-architecture hide-on-enter-ar>
